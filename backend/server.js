@@ -4,19 +4,21 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 
 const authRoutes = require("./routes/authRoutes");
+const projectRoutes = require("./routes/projectRoutes");
+const taskRoutes = require("./routes/taskRoutes");
 
 dotenv.config();
 
-// Initialize app FIRST
 const app = express();
-
 
 // Middleware
 app.use(express.json());
 app.use(cors());
 
-// Routes (AFTER app is defined)
+// Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/tasks", taskRoutes);
 
 // Test route
 app.get("/", (req, res) => {
@@ -25,10 +27,10 @@ app.get("/", (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
+// Start server ONLY after DB connects
 const startServer = async () => {
   try {
-    await connectDB(); // wait for DB connection
-
+    await connectDB();   // ✅ single DB connection
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
@@ -38,11 +40,3 @@ const startServer = async () => {
 };
 
 startServer();
-
-const projectRoutes = require("./routes/projectRoutes");
-
-app.use("/api/projects", projectRoutes);
-
-const taskRoutes = require("./routes/taskRoutes");
-
-app.use("/api/tasks", taskRoutes);
